@@ -1,0 +1,16 @@
+server:
+  port: 8084
+
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/ms-traceability
+      auto-index-creation: true
+
+security:
+  jwt:
+    secret: "7ZrclFiaeUIdz6jSWJVBKRWMLz2bgnbY1RlEelutjZd"
+
+
+appDescription: "Plaza de Comidas - ms-traceability"
+appVersion: "1.0.0"
