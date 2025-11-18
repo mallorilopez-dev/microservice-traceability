@@ -1,9 +1,12 @@
 package co.com.pragma.infrastructure.input.rest;
 
 import co.com.pragma.application.dto.request.TraceabilityRequestDto;
+import co.com.pragma.application.dto.response.EmployeeRankingResponseDto;
+import co.com.pragma.application.dto.response.OrderEfficiencyResponseDto;
 import co.com.pragma.application.dto.response.TraceabilityResponseDto;
 import co.com.pragma.application.handler.ITraceabilityHandler;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -64,5 +67,52 @@ public class TraceabilityRestController {
     @PreAuthorize("hasRole('CLIENTE')")
     public ResponseEntity<List<TraceabilityResponseDto>> getHistory(@PathVariable Long orderId) {
         return ResponseEntity.ok(handler.getHistory(orderId));
+    }
+
+    @Operation(summary = "Obtener tiempos de duración por pedido",
+            description = "Calcula la eficiencia de cada pedido finalizado de un restaurante específico. Retorna una lista con el ID del pedido y la duración total en minutos (desde estado PENDIENTE hasta ENTREGADO).")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Cálculo de eficiencia realizado exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = OrderEfficiencyResponseDto.class)))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado",
+                    content = @Content(schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (El usuario no tiene rol 'PROPIETARIO')",
+                    content = @Content(schema = @Schema(implementation = Map.class))
+            )
+    })
+    @GetMapping("/efficiency/orders/{restaurantId}")
+    @PreAuthorize("hasRole('PROPIETARIO')")
+    public ResponseEntity<List<OrderEfficiencyResponseDto>> getOrdersEfficiency(
+            @Parameter(description = "ID del restaurante a consultar", required = true, example = "5")
+            @PathVariable Long restaurantId) {
+
+        return ResponseEntity.ok(handler.getOrdersEfficiency(restaurantId));
+    }
+
+
+    @Operation(summary = "Obtener ranking de desempeño de empleados",
+            description = "Genera un ranking de empleados basado en el tiempo promedio que tardan en procesar los pedidos. La lista está ordenada de menor tiempo (más eficiente) a mayor tiempo.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Ranking generado exitosamente",
+                    content = @Content(mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(implementation = EmployeeRankingResponseDto.class)))
+            ),
+            @ApiResponse(responseCode = "401", description = "No autenticado",
+                    content = @Content(schema = @Schema(implementation = Map.class))
+            ),
+            @ApiResponse(responseCode = "403", description = "Acceso denegado (El usuario no tiene rol 'PROPIETARIO')",
+                    content = @Content(schema = @Schema(implementation = Map.class))
+            )
+    })
+    @GetMapping("/efficiency/ranking/{restaurantId}")
+    @PreAuthorize("hasRole('PROPIETARIO')")
+    public ResponseEntity<List<EmployeeRankingResponseDto>> getEmployeeRanking(
+            @Parameter(description = "ID del restaurante a consultar", required = true, example = "5")
+            @PathVariable Long restaurantId) {
+
+        return ResponseEntity.ok(handler.getEmployeeRanking(restaurantId));
     }
 }

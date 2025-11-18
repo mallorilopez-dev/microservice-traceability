@@ -1,7 +1,9 @@
 package co.com.pragma.infrastructure.configuration;
 
+import co.com.pragma.domain.api.IRestaurantEfficiencyServicePort;
 import co.com.pragma.domain.api.ITraceabilityServicePort;
 import co.com.pragma.domain.spi.ITraceabilityPersistencePort;
+import co.com.pragma.domain.usecase.RestaurantEfficiencyUseCase;
 import co.com.pragma.domain.usecase.TraceabilityUseCase;
 import co.com.pragma.infrastructure.out.mongo.adapter.TraceabilityMongoAdapter;
 import co.com.pragma.infrastructure.out.mongo.mapper.ITraceabilityEntityMapper;
@@ -25,5 +27,10 @@ public class BeanConfiguration {
     @Bean
     public ITraceabilityServicePort traceabilityServicePort() {
         return new TraceabilityUseCase(traceabilityPersistencePort());
+    }
+
+    @Bean
+    public IRestaurantEfficiencyServicePort restaurantEfficiencyServicePort() {
+        return new RestaurantEfficiencyUseCase(traceabilityPersistencePort());
     }
 }

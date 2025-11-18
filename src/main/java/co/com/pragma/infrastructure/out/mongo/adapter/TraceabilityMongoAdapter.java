@@ -30,4 +30,11 @@ public class TraceabilityMongoAdapter implements ITraceabilityPersistencePort {
                 .map(mapper::toModel)
                 .collect(Collectors.toList());
     }
+
+    @Override
+    public List<TraceabilityModel> getAllByRestaurantId(Long restaurantId) {
+        return repository.findAllByRestaurantId(restaurantId).stream()
+                .map(mapper::toModel)
+                .collect(Collectors.toList());
+    }
 }
